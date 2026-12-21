@@ -1,0 +1,24 @@
+name: Build plugin index
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/**', 'public/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm run build
+        env:
+          USER_CONTENT_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add plugins plugins.json plugins.min.json
+          git diff --cached --quiet || (git commit -m "Rebuild plugins" && git push)
