@@ -1,0 +1,14 @@
+{
+  "name": "lnreader-shanghaifantasy-repo",
+  "version": "1.0.0",
+  "description": "LNReader plugin repository containing only the Shanghai Fantasy plugin",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "terser": "^5.36.0",
+    "typescript": "^5.7.2"
+  }
+}
