@@ -683,25 +683,6 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
           title = title.slice(novel.name.length).trim();
         }
 
-        if (ch.locked) {
-          // TODO: if the user is logged in, determine if they own the chapter
-
-          if (this.HIDE_LOCKED) {
-            continue;
-          }
-
-          title = '🔒 ' + title;
-        }
-        const chapter: Plugin.ChapterItem = {
-          name: unescapeHtmlText(title),
-          path: ch.permalink,
-          // releaseTime: '', // not provided
-          // chapterNumber: chapterNumber,
-        };
-        chapterNumber++;
-        novel.chapters.push(chapter);
-      }
-
       pageNo++;
     } while (chPage.length > 0);
 
