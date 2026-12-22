@@ -85,4 +85,4 @@ fs.writeFileSync('plugins.json', JSON.stringify(index, null, '\t'));
 fs.writeFileSync('plugins.min.json', JSON.stringify(index));
 fs.writeFileSync(path.join(DIST, 'plugins.json'), JSON.stringify(index, null, '\t'));
 fs.writeFileSync(path.join(DIST, 'plugins.min.json'), JSON.stringify(index));
-console.log('Repo URL for LNReader:', `${BASE}/plugins.min.json`);
+console.log('Repo URL for LNReader:', `${BASE}/${DIST}/plugins.min.json`);

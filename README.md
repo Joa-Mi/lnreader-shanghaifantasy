@@ -8,13 +8,13 @@ Shanghai Fantasy plugin (source based on `ilonachan/lnreader-plugins`).
 2. In LNReader: **More → Settings → Browse → Repositories → Add repository**.
 3. Paste:
 
-   `https://raw.githubusercontent.com/Joa-Mi/lnreader-shanghaifantasy/plugins/v1.0.0/.dist/plugins.min.json`
+   `https://raw.githubusercontent.com/Joa-Mi/lnreader-shanghaifantasy/main/.dist/plugins.min.json`
 4. Go to **Browse**, find *Shanghai Fantasy* under English, and install it.
 
 ## Layout
 - `src/shanghaifantasy.ts` – plugin source (edit this)
 - `plugins/shanghaifantasy.js` – compiled plugin served to the app
-- `plugins.json` / `plugins.min.json` – the repository index LNReader reads
+- `.dist/plugins.json` / `.dist/plugins.min.json` – the repository index LNReader reads
 - `public/static/src/en/shanghaifantasy/icon.png` – icon
 
 ## Rebuilding
