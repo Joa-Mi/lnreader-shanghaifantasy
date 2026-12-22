@@ -20,5 +20,13 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add plugins plugins.json plugins.min.json
+          git add plugins plugins.json plugins.min.json .dist .js
           git diff --cached --quiet || (git commit -m "Rebuild plugins" && git push)
+      - run: |
+          version=$(node -e "console.log(require('./package.json').version)")
+          publish_branch="plugins/v${version}"
+          git switch --orphan "$publish_branch"
+          git reset
+          git add -f .dist .js/src/plugins public/static
+          git diff --cached --quiet || git commit -m "Publish LNReader plugins"
+          git push --force origin "HEAD:refs/heads/$publish_branch"

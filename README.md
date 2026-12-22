@@ -8,7 +8,7 @@ Shanghai Fantasy plugin (source based on `ilonachan/lnreader-plugins`).
 2. In LNReader: **More → Settings → Browse → Repositories → Add repository**.
 3. Paste:
 
-   `https://raw.githubusercontent.com/<your-username>/<your-repo>/main/plugins.min.json`
+   `https://raw.githubusercontent.com/Joa-Mi/lnreader-shanghaifantasy/plugins/v1.0.0/.dist/plugins.min.json`
 4. Go to **Browse**, find *Shanghai Fantasy* under English, and install it.
 
 ## Layout

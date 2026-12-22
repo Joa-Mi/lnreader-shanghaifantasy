@@ -12,6 +12,8 @@ import { execSync } from 'child_process';
 
 const OUT = 'plugins';
 const STATIC = 'public/static';
+const JS_OUT = '.js/src/plugins';
+const DIST = '.dist';
 
 function baseUrl() {
   if (process.env.USER_CONTENT_BASE) return process.env.USER_CONTENT_BASE.replace(/\/$/, '');
@@ -25,6 +27,10 @@ function baseUrl() {
 const BASE = baseUrl();
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
+fs.rmSync(JS_OUT, { recursive: true, force: true });
+fs.mkdirSync(JS_OUT, { recursive: true });
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
 
 // stub so we can read plugin metadata without the LNReader runtime
 const proxy = (() => {
@@ -56,6 +62,7 @@ for (const file of fs.readdirSync('src').filter(f => f.endsWith('.ts'))) {
   }).code;
   const jsName = file.replace(/\.ts$/, '.js');
   fs.writeFileSync(path.join(OUT, jsName), min);
+  fs.writeFileSync(path.join(JS_OUT, jsName), min);
 
   const instance = Function(
     'require', 'module',
@@ -68,7 +75,7 @@ for (const file of fs.readdirSync('src').filter(f => f.endsWith('.ts'))) {
     site,
     lang: 'English',
     version,
-    url: `${BASE}/${OUT}/${jsName}`,
+    url: `${BASE}/.js/src/plugins/${jsName}`,
     iconUrl: `${BASE}/${STATIC}/${icon}`,
   });
   console.log(`built ${name} (${id}) v${version}`);
@@ -76,4 +83,6 @@ for (const file of fs.readdirSync('src').filter(f => f.endsWith('.ts'))) {
 
 fs.writeFileSync('plugins.json', JSON.stringify(index, null, '\t'));
 fs.writeFileSync('plugins.min.json', JSON.stringify(index));
+fs.writeFileSync(path.join(DIST, 'plugins.json'), JSON.stringify(index, null, '\t'));
+fs.writeFileSync(path.join(DIST, 'plugins.min.json'), JSON.stringify(index));
 console.log('Repo URL for LNReader:', `${BASE}/plugins.min.json`);
