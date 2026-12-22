@@ -1,0 +1,11 @@
+[
+	{
+		"id": "shanghaifantasy",
+		"name": "Shanghai Fantasy",
+		"site": "https://shanghaifantasy.com",
+		"lang": "English",
+		"version": "1.0.0",
+		"url": "https://raw.githubusercontent.com/Joa-Mi/lnreader-shanghaifantasy/plugins/v1.0.0/.js/src/plugins/shanghaifantasy.js",
+		"iconUrl": "https://raw.githubusercontent.com/Joa-Mi/lnreader-shanghaifantasy/plugins/v1.0.0/public/static/src/en/shanghaifantasy/icon.png"
+	}
+]
