@@ -479,7 +479,7 @@ function unescapeHtmlText(escaped: string) {
 }
 
 class ShanghaiFantasyPlugin implements Plugin.PluginBase {
-  MAX_PAGE_CHAPTERS = 5000; // the highest possible value that WP won't complain about, to minimize API calls
+  CHAPTER_PAGE_SIZE = 100;
   HIDE_LOCKED = false;
   FETCH_LOCKED_PRICE = true;
 
@@ -487,7 +487,7 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
   name = 'Shanghai Fantasy';
   icon = 'src/en/shanghaifantasy/icon.png';
   site = 'https://shanghaifantasy.com';
-  version = '1.0.1';
+  version = '1.0.2';
   filters = {
     status: {
       label: 'Status',
@@ -588,9 +588,16 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
     }
     const $ = loadCheerio(await result.text());
 
-    const detailsEl = $('div:has(>#likebox)');
-    novel.cover = $(detailsEl).find('>img').attr('src') ?? defaultCover;
-    novel.name = $(detailsEl).find('p.text-lg').text().trim();
+    const detailsEl = $('div:has(>#likebox)').first();
+    novel.cover =
+      $(detailsEl)
+        .find('img.sf-cover-img, img[class*="object-cover"], >img')
+        .first()
+        .attr('src') ?? defaultCover;
+    novel.name = $('h1.sf-title, p.font-secondary, p.text-lg').first().text().trim();
+    if (!novel.name) {
+      throw new Error('Could not find novel details on Shanghai Fantasy');
+    }
 
     const statusEl = $(detailsEl).find('>div>a.mx-auto>p');
     novel.status =
@@ -602,29 +609,56 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
         'Draft': 'Draft',
       }[statusEl.text().trim()] ?? NovelStatus.Unknown;
 
-    const origAuthor = (
-      $(detailsEl).find('p:has(span:contains("Author:"))')[0]
-        .lastChild as any as Text
-    ).data;
-    const translator = $(detailsEl)
-      .find('p:has(span:contains("Translator:"))>a')
+    const authorEl = $(detailsEl)
+      .find('.sf-byline-item, p:has(span:contains("Author:"))')
+      .filter((_, el) => $(el).text().includes('Author:'))
+      .first();
+    const origAuthor = authorEl.text().replace(/^\s*Author:\s*/i, '').trim();
+    const translatorEl = $(detailsEl)
+      .find('.sf-byline-item, p:has(span:contains("Translator:"))')
+      .filter((_, el) => $(el).text().includes('Translator:'))
+      .first();
+    const translator = translatorEl
       .text()
+      .replace(/^\s*Translator:\s*/i, '')
       .trim();
-    novel.author = `${origAuthor} (Translated by: ${translator})`;
+    if (origAuthor) {
+      novel.author = translator
+        ? `${origAuthor} (Translated by: ${translator})`
+        : origAuthor;
+    }
 
     const tags = [];
+    const genreElements = $(detailsEl).find(
+      '.sf-genre-chip, >div>div.flex>span>a',
+    );
     tags.push(
-      ...$(detailsEl)
-        .find('>div>div.flex>span>a')
+      ...genreElements
         .get()
         .map(el => $(el).text().trim().replace(',', '_')),
     );
     novel.genres = tags.join(', ');
 
-    const synopsisEl = $("div[x-show=activeTab==='Synopsis']");
+    const synopsisEl = $('.sf-synopsis-body, div[x-show*="Synopsis"]').first();
     novel.summary = synopsisEl.text().trim();
 
-    const category = $('ul#chapterList').attr('data-cat');
+    let category = $('#chapterList[data-cat]').attr('data-cat');
+    if (!category) {
+      const novelId = $('#likebox').attr('data-novel');
+      if (novelId) {
+        const categoryResult = await fetchApi(
+          `${this.site}/wp-json/wp/v2/novel/${encodeURIComponent(novelId)}`,
+        );
+        if (!categoryResult.ok) {
+          throw new Error('Could not load Shanghai Fantasy chapter list');
+        }
+        const novelData: { categories?: number[] } = await categoryResult.json();
+        category = novelData.categories?.[0]?.toString();
+      }
+    }
+    if (!category) {
+      throw new Error('Could not find Shanghai Fantasy chapter category');
+    }
 
     let pageNo = 1;
     let chPage: {
@@ -636,7 +670,7 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
     novel.chapters = [];
     let chapterNumber = 1;
     do {
-      const url = `${this.site}/wp-json/fiction/v1/chapters?category=${category}&order=asc&page=${pageNo}&per_page=${this.MAX_PAGE_CHAPTERS}`;
+      const url = `${this.site}/wp-json/fiction/v1/chapters?category=${category}&order=asc&page=${pageNo}&per_page=${this.CHAPTER_PAGE_SIZE}`;
       const result = await fetchApi(url);
       if (!result.ok) {
         throw new Error('Captcha error, please open in webview');
@@ -682,7 +716,7 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
     const body = await result.text();
     const $ = loadCheerio(body);
 
-    const content = $('div.contenta');
+    const content = $('div.sf-chapter-content, div.contenta').first();
     content.remove('script');
     content.remove('.ai-viewports');
     content.remove('.ai-viewport-1');
@@ -710,7 +744,7 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
         }[] = [];
         let thisChapter = null;
         outer: do {
-          const url = `${this.site}/wp-json/fiction/v1/chapters?category=${workCategory}&order=asc&page=${pageNo}&per_page=${this.MAX_PAGE_CHAPTERS}`;
+          const url = `${this.site}/wp-json/fiction/v1/chapters?category=${workCategory}&order=asc&page=${pageNo}&per_page=${this.CHAPTER_PAGE_SIZE}`;
           const result = await fetchApi(url);
           if (!result.ok) {
             throw new Error('Captcha error, please open in webview');
