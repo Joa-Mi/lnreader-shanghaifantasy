@@ -707,7 +707,7 @@ class ShanghaiFantasyPlugin implements Plugin.PluginBase {
     if ($('div.mycred-sell-this-wrapper').length > 0) {
       let price = null;
       // TODO: do we want to do a whole logic thing here to determine the price?
-      if (this.FETCH_LOCKED_PRICE).continue {
+      if (this.FETCH_LOCKED_PRICE) continue {
     
         }
         const work$ = loadCheerio(await result.text());
